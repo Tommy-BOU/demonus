@@ -1,8 +1,8 @@
 /* ============================================================
    Fin de partie : cinématique vidéo (assets/video/cinematique.mp4)
    puis écran de victoire. Tant que la vidéo n'est pas déposée,
-   l'écran de victoire s'affiche directement. N'importe quelle
-   touche ou clic passe la vidéo. H.264/AAC recommandé.
+   l'écran de victoire s'affiche directement. Seule ÉCHAP passe la
+   vidéo. H.264/AAC recommandé.
    ============================================================ */
 
 import { LARGEUR, HAUTEUR } from '../config.js';
@@ -19,26 +19,36 @@ export class FinScene extends Phaser.Scene {
 
   create() {
     this.finAffichee = false;
+    this.videoDemarre = false;
+    this.videoCadre = false;
     this.video = null;
     this.cameras.main.setBackgroundColor('#000000');
+    // transition douce : on arrive en fondu depuis le noir
+    this.cameras.main.fadeIn(500, 0, 0, 0);
 
     if (this.videoOk) {
       this.video = this.add.video(LARGEUR / 2, HAUTEUR / 2, 'cinematique');
-      // adapter la vidéo au cadre en conservant son ratio
-      this.video.on('play', () => {
-        this.video.setScale(Math.min(
-          LARGEUR / this.video.videoWidth, HAUTEUR / this.video.videoHeight
-        ));
-      });
       this.video.on('complete', () => this.afficherVictoire());
+      this.video.on('error', () => this.afficherVictoire());
       this.video.play();
+      this.add.text(LARGEUR - 14, HAUTEUR - 20, 'ÉCHAP : passer', {
+        fontSize: '13px', color: '#9aa5b1'
+      }).setOrigin(1, 0.5).setDepth(1).setAlpha(0.85);
+      // Filet : si la lecture ne démarre pas (codec, lecture bloquée…),
+      // afficher l'écran de victoire plutôt qu'un écran noir figé.
+      this.time.delayedCall(4000, () => {
+        if (!this.videoDemarre && !this.finAffichee) {
+          if (this.video) this.video.destroy();
+          this.video = null;
+          this.afficherVictoire();
+        }
+      });
     } else {
       this.afficherVictoire();
     }
 
-    // passer la vidéo
-    this.input.keyboard.on('keydown', () => this.passer());
-    this.input.on('pointerdown', () => this.passer());
+    // passer la vidéo : uniquement ÉCHAP
+    this.input.keyboard.on('keydown-ESC', () => this.passer());
     this.toucheEspace = this.input.keyboard.addKey('SPACE');
   }
 
@@ -51,7 +61,7 @@ export class FinScene extends Phaser.Scene {
   afficherVictoire() {
     if (this.finAffichee) return;
     this.finAffichee = true;
-    if (this.video) this.video.stop();
+    if (this.video) { this.video.stop(); this.video.destroy(); this.video = null; }
 
     const run = this.registry.get('run') || { score: 0 };
     const score = run.score || 0;
@@ -82,6 +92,25 @@ export class FinScene extends Phaser.Scene {
   }
 
   update() {
+    // Cadrage de la vidéo dès que ses dimensions réelles sont connues :
+    // elles ne sont pas disponibles de façon fiable dans les événements
+    // 'play'/'playing' (et parfois inaccessibles via le game object selon
+    // la version de Phaser), on passe donc par l'élément vidéo sous-jacent.
+    if (this.video && !this.videoCadre) {
+      const v = this.video.video;
+      if (v && v.videoWidth > 0 && v.videoHeight > 0) {
+        this.video.setScale(Math.min(LARGEUR / v.videoWidth, HAUTEUR / v.videoHeight));
+        this.videoCadre = true;
+      }
+    }
+    // La lecture est réellement démarrée dès que la tête de lecture avance.
+    // L'événement 'playing' n'arrive pas de façon fiable : s'il manque, le
+    // filet de 4 s détruirait la vidéo à tort d'où cette détection directe.
+    if (this.video && !this.videoDemarre &&
+        this.video.video && this.video.video.currentTime > 0.1) {
+      this.videoDemarre = true;
+    }
+
     if (this.finAffichee && Phaser.Input.Keyboard.JustDown(this.toucheEspace)) {
       this.registry.set('run', { niveau: 1, ameliorations: [], score: 0 });
       this.scene.start('menu');

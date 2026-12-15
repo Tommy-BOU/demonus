@@ -105,6 +105,9 @@ export class JeuScene extends Phaser.Scene {
   /** Coupe la canalisation du soin (son en boucle pendant le focus). */
   arreterCanalisation() {
     if (this.sonCanal) this.sonCanal.stop();
+    // Ceinture et bretelles : coupe aussi toute instance égarée jouant
+    // sous la même clé, quelle que soit sa façon d'avoir été créée.
+    this.sound.stopByKey('son-canal');
   }
 
   /* ----- Construction du niveau ----- */
@@ -616,11 +619,20 @@ export class JeuScene extends Phaser.Scene {
       });
     });
 
-    // Le boss ne fait pas partie des groupes : test dédié, même hitbox
+    // Le boss ne fait pas partie des groupes : test dédié. Sa silhouette
+    // est massive (corps de 70 px dans un sprite de 112) : l'attaque porte
+    // dès qu'un morceau de son CORPS est dans l'arc, pas uniquement son
+    // centre — sinon il faut s'encastrer dedans et encaisser le contact.
     const b = this.boss;
-    if (b && b.active && !this.ennemisTouches.has(b) && dansPortee(b.x, b.y)) {
-      this.ennemisTouches.add(b);
-      this.degatEnnemi(b, this.degats);
+    if (b && b.active && !this.ennemisTouches.has(b)) {
+      const devant = this.facingDroite ? b.body.right > x0 : b.body.left < x0;
+      const aPortee = this.facingDroite
+        ? b.body.left < x0 + this.porteeAttaque
+        : b.body.right > x0 - this.porteeAttaque;
+      if (devant && aPortee && Math.abs(b.y - y0) < ATTAQUE_HAUTEUR) {
+        this.ennemisTouches.add(b);
+        this.degatEnnemi(b, this.degats);
+      }
     }
 
     // Un coup de mêlée détruit aussi les boules de feu
@@ -734,6 +746,8 @@ export class JeuScene extends Phaser.Scene {
     this.sauverRecord();
     this.arreterCanalisation();
     arreterMusiques(this);
+    // transition douce : fondu au noir pendant la pause, puis cinématique
+    this.cameras.main.fadeOut(700, 0, 0, 0);
     this.time.delayedCall(1000, () => this.scene.start('fin'));
   }
 
@@ -798,7 +812,8 @@ export class JeuScene extends Phaser.Scene {
   }
 
   /** Sélectionne l'animation du chevalier selon l'état courant — priorité
-     décroissante : blessé > dash > attaque > soin > saut (montée/descente) > idle. */
+     décroissante : blessé > dash > attaque > soin > saut (montée/descente)
+     > course > idle. */
   majAnimationJoueur(auSol, veutSeSoigner) {
     const j = this.joueur;
     const maintenant = this.time.now;
@@ -813,6 +828,8 @@ export class JeuScene extends Phaser.Scene {
       cle = 'chevalier-soin';
     } else if (!auSol) {
       cle = j.body.velocity.y < 0 ? 'chevalier-saut-monte' : 'chevalier-saut-tombe';
+    } else if (j.body.velocity.x !== 0) {
+      cle = 'chevalier-course';
     }
     if (j.anims.currentAnim?.key !== cle) j.play(cle, true);
   }

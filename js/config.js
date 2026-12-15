@@ -3,6 +3,10 @@
    Chaque scène importe ce dont elle a besoin d'ici.
    ============================================================ */
 
+/* ----- Version ----- */
+export const VERSION = 'v2'; // badge du menu : permet de vérifier que le
+                             // navigateur ne sert pas un vieux cache
+
 /* ----- Dimensions & grille ----- */
 export const LARGEUR = 800;
 export const HAUTEUR = 600;

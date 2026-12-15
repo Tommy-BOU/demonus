@@ -11,8 +11,8 @@ export class BootScene extends Phaser.Scene {
   constructor() { super('boot'); }
 
   preload() {
-    // Chevalier : 4 colonnes × 6 rangées de 56×56 —
-    // une rangée par animation : idle, attaque, soin, blessé, dash, saut
+    // Chevalier : 4 colonnes × 7 rangées de 56×56 —
+    // une rangée par animation : idle, attaque, soin, blessé, dash, saut, course
     this.load.spritesheet('chevalier', 'assets/chevalier.png', {
       frameWidth: 56, frameHeight: 56
     });
@@ -62,6 +62,7 @@ export class BootScene extends Phaser.Scene {
     definir('chevalier-dash', 16, 19, 12, true);
     definir('chevalier-saut-monte', 20, 21, 8, false); // garde la pose en fin de montée
     definir('chevalier-saut-tombe', 22, 23, 8, true);
+    definir('chevalier-course', 24, 27, 9, true);
 
     // Zombie (rôdeur) : rangée 0 = idle, rangée 1 = marche
     const zombie = (cle, debut, fin, fps, boucle) => this.anims.create({

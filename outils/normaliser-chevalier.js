@@ -1,10 +1,10 @@
 /* ============================================================
    Outil de développement (pas nécessaire pour jouer) :
-   normalise la sprite sheet source « knight sprite sheet.png »
-   (2048×2048, 6 rangées × 4 poses, grille non alignée)
+   normalise la sprite sheet source « sources/Knight sprite sheet.png »
+   (grille non alignée, 7 rangées × 4 poses)
    en une grille uniforme 56×56 prête pour Phaser :
-   assets/chevalier.png — 4 colonnes × 6 rangées, dans l'ordre :
-   idle, attaque, soin, blessé, dash, saut.
+   assets/chevalier.png — 4 colonnes × 7 rangées, dans l'ordre :
+   idle, attaque, soin, blessé, dash, saut, course.
 
    Ré-exécuter après avoir remplacé la feuille source :
      node outils/normaliser-chevalier.js
@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const racine = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SOURCE = join(racine, 'knight sprite sheet.png');
+const SOURCE = join(racine, 'sources', 'Knight sprite sheet.png');
 const CIBLE = join(racine, 'assets', 'chevalier.png');
 
 // Réglages de la grille de sortie
@@ -193,14 +193,15 @@ function ecrirePng(chemin, w, h, rgba) {
 
 const img = lirePng(SOURCE);
 const bandes = bandesDeLignes(img);
+const N_RANGEES = 7; // idle, attaque, soin, blessé, dash, saut, course
 console.log(`Rangées détectées : ${bandes.length} (${bandes.map(b => b[1] - b[0] + 1).join(', ')} px)`);
-if (bandes.length !== 6) throw new Error('6 rangées attendues');
+if (bandes.length !== N_RANGEES) throw new Error(`${N_RANGEES} rangées attendues`);
 
-const NOMBRES = ['idle', 'attaque', 'soin', 'blesse', 'dash', 'saut'];
-const cellW = CELL * 4, cellH = CELL * 6;
+const NOMBRES = ['idle', 'attaque', 'soin', 'blesse', 'dash', 'saut', 'course'];
+const cellW = CELL * 4, cellH = CELL * N_RANGEES;
 const canvas = Buffer.alloc(cellW * cellH * 4); // transparent
 
-for (let r = 0; r < 6; r++) {
+for (let r = 0; r < N_RANGEES; r++) {
   const [y0, y1] = bandes[r];
   // bornes latérales : milieu des vides entre poses voisines (évite les fuites)
   const poses = posesDeBande(img, y0, y1, -1, img.w);

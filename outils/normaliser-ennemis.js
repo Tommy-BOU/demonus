@@ -1,10 +1,11 @@
 /* ============================================================
    Outil de développement (pas nécessaire pour jouer) :
-   normalise les sprite sheets des ennemis (grilles non alignées)
+   normalise les sprite sheets des ennemis de sources/ (grilles
+   non alignées)
    en grilles uniformes prêtes pour Phaser :
-     - zombie 16x16.png    → assets/zombie.png    (idle, marche)
-     - skeleton 16x16.png  → assets/squelette.png (idle, attaque)
-     - demon 64x64.png     → assets/demon.png     (idle, saut)
+     - sources/zombie 16x16.png   → assets/zombie.png    (idle, marche)
+     - sources/skeleton 16x16.png → assets/squelette.png (idle, attaque)
+     - sources/demon 64x64.png    → assets/demon.png     (idle, saut)
    Ré-exécuter après modification des feuilles source :
      node outils/normaliser-ennemis.js
    ============================================================ */
@@ -20,11 +21,11 @@ const MARGE_DOUCE = 6;
 
 // Une entrée par feuille : pose = une rangée de `colonnes` frames
 const FEUILLES = [
-  { source: 'zombie 16x16.png', cible: 'assets/zombie.png',
+  { source: 'sources/zombie 16x16.png', cible: 'assets/zombie.png',
     colonnes: 4, rangees: 2, cell: 48, pieds: 44, noms: ['idle', 'marche'] },
-  { source: 'skeleton 16x16.png', cible: 'assets/squelette.png',
+  { source: 'sources/skeleton 16x16.png', cible: 'assets/squelette.png',
     colonnes: 4, rangees: 2, cell: 48, pieds: 44, noms: ['idle', 'attaque'] },
-  { source: 'demon 64x64.png', cible: 'assets/demon.png',
+  { source: 'sources/demon 64x64.png', cible: 'assets/demon.png',
     colonnes: 8, rangees: 2, cell: 112, pieds: 108, noms: ['idle', 'saut'] }
 ];
 

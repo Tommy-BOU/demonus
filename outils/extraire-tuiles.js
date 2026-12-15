@@ -1,6 +1,6 @@
 /* ============================================================
    Outil de développement (pas nécessaire pour jouer) :
-   extrait du tilemap « dark fantasy tilemap.png » les tuiles de
+   extrait du tilemap « sources/dark fantasy tilemap.png » les tuiles
    terrain et les décors utilisés par le jeu, les redimensionne et
    les écrit dans assets/.
    Affiche d'abord la liste des sections/éléments détectés.
@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const racine = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SOURCE = join(racine, 'dark fantasy tilemap.png');
+const SOURCE = join(racine, 'sources', 'dark fantasy tilemap.png');
 const ALPHA_SOLIDE = 40;   // le tilemap a des bords doux : seuil bas
 const HAUTEUR_LABEL = 50;  // bande plus basse = texte de section, ignorée
 

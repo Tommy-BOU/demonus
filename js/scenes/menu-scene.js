@@ -1,11 +1,11 @@
 /* ============================================================
    Menu principal : titre, record, lancement de partie.
-   L'audio ne peut démarrer qu'après un premier geste utilisateur
-   (contrainte navigateur) : la musique du menu part au premier
-   appui de touche ou clic.
+   La musique du menu part dès que le navigateur l'autorise :
+   tentative immédiate, puis réessai chaque seconde jusqu'au
+   premier geste utilisateur (contrainte navigateur).
    ============================================================ */
 
-import { LARGEUR, HAUTEUR, TUILE } from '../config.js';
+import { LARGEUR, HAUTEUR, TUILE, VERSION } from '../config.js';
 import { jouerMusique } from '../audio.js';
 
 export class MenuScene extends Phaser.Scene {
@@ -14,7 +14,6 @@ export class MenuScene extends Phaser.Scene {
   create() {
     this.lance = false;
     this.cameras.main.setBackgroundColor('#0e1116');
-
     // Brume en fond
     for (let i = 0; i < 6; i++) {
       this.add.image(
@@ -63,9 +62,22 @@ export class MenuScene extends Phaser.Scene {
     this.add.text(LARGEUR / 2, HAUTEUR - 24, 'M : couper le son', {
       fontSize: '13px', color: '#777777'
     }).setOrigin(0.5);
+    this.add.text(12, HAUTEUR - 22, VERSION, {
+      fontSize: '12px', color: '#666666'
+    });
 
-    // Déverrouillage de l'audio au premier geste, puis musique du menu
-    this.input.keyboard.on('keydown', () => jouerMusique(this, 'musique-menu', 0.4));
+    // Audio : les navigateurs interdisent le son tant que la page n'a reçu
+    // aucun geste (sécurité anti-lecture automatique, non contournable).
+    // On tente donc la lecture dès l'arrivée (configurations qui
+    // l'autorisent, ex. site en liste blanche), puis on réessaie chaque
+    // seconde — et l'événement 'unlock' fait partir la musique dès le
+    // premier geste. jouerMusique est idempotent : pas de doublon.
+    jouerMusique(this, 'musique-menu', 0.4);
+    this.sound.once('unlock', () => jouerMusique(this, 'musique-menu', 0.4));
+    this.time.addEvent({
+      delay: 1000, loop: true,
+      callback: () => { if (!this.lance) jouerMusique(this, 'musique-menu', 0.4); }
+    });
     this.input.keyboard.on('keydown-M', () => { this.sound.mute = !this.sound.mute; });
     this.toucheEspace = this.input.keyboard.addKey('SPACE');
   }

@@ -70,11 +70,12 @@ platformer/
 ├── package.json        # déclare "type": "module" (pour node --check) — aucune dépendance
 ├── lib/
 │   └── phaser.min.js   # Phaser 3.87, vendu en local (global `Phaser`)
-├── knight sprite sheet.png  # feuilles d'sprites fournies (sources) : chevalier,
-├── zombie 16x16.png         #   zombie (rôdeur), squelette (tireur),
-├── skeleton 16x16.png       #   démon (boss) — plus le tilemap du décor
-├── demon 64x64.png
-├── dark fantasy tilemap.png
+├── sources/                 # feuilles d'sprites et tilemap fournis (sources) :
+│   ├── Knight sprite sheet.png  #   chevalier, zombie (rôdeur), squelette (tireur),
+│   ├── zombie 16x16.png         #   démon (boss), plus le tilemap du décor —
+│   ├── skeleton 16x16.png       #   normalisés par outils/ vers assets/
+│   ├── demon 64x64.png
+│   └── dark fantasy tilemap.png
 ├── audio/                  # effets + musiques fournis (thèmes menu / combat / boss)
 ├── assets/                 # feuilles normalisées + tuiles/décors chargés par le jeu
 │   └── video/cinematique.mp4  # (à déposer) cinématique de fin — H.264/AAC
@@ -115,3 +116,20 @@ Toutes les constantes de gameplay sont regroupées en tête de `js/config.js`, c
 - **Niveau** : tableaux `rangees` (plateformes), `posPieces` (pièces), `rodeurs` et `tireurs` (ennemis) dans `creerNiveau()` / `creerEnnemis()`.
 
 > Le niveau fait 60 tuiles de large (`world.setBounds(0, 0, 1920, …)`) : si tu rallonges le niveau, pense à agrandir les limites du monde et de la caméra.
+
+## Héberger le jeu en ligne (GitHub Pages)
+
+Le jeu est 100 % statique : il se partage gratuitement via GitHub Pages.
+
+1. Crée un dépôt public sur github.com (par ex. `demonus`), sans fichier initial ;
+2. Pousse le projet :
+
+   ```bash
+   git remote add origin https://github.com/<pseudo>/demonus.git
+   git push -u origin main
+   ```
+
+3. Sur la page du dépôt : **Settings → Pages → Build and deployment → Source : Deploy from a branch**, branche `main`, dossier `/ (root)`, puis **Save** ;
+4. Attends 1 à 2 minutes : le jeu est en ligne sur `https://<pseudo>.github.io/demonus/` — un simple lien à partager.
+
+> Notes : le fichier `.nojekyll` à la racine évite tout traitement Jekyll côté GitHub. Les musiques sont en `.ogg` (lisible par Chrome, Firefox, Edge ; les Safari récents seulement) — les effets (mp3/wav) passent partout.

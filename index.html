@@ -3,16 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mini Platformer — Phaser 3</title>
+  <title>Demonus — Roguelite Plateformer (Phaser 3)</title>
   <style>
     html, body { margin: 0; padding: 0; height: 100%; background: #0e1116; }
     canvas { display: block; }
   </style>
 </head>
 <body>
-  <!-- Phaser 3 en local (pas besoin de connexion internet) -->
+  <!-- Phaser 3 en local : script classique qui définit le global `Phaser`,
+       chargé avant les modules ES ci-dessous -->
   <script src="lib/phaser.min.js"></script>
-  <!-- Code du jeu -->
-  <script src="js/main.js"></script>
+  <!-- Les modules ES ne se chargent pas en file:// (CORS) : afficher un
+       message clair au lieu d'une page noire si le jeu est ouvert depuis
+       l'explorateur de fichiers. Sans effet une fois servi par un serveur. -->
+  <script>
+    if (location.protocol === 'file:') {
+      document.addEventListener('DOMContentLoaded', function () {
+        var msg = document.createElement('div');
+        msg.style.cssText = 'position:fixed;inset:0;display:flex;flex-direction:column;' +
+          'align-items:center;justify-content:center;text-align:center;background:#0e1116;' +
+          'color:#dddddd;font-family:sans-serif;z-index:10;padding:24px;';
+        msg.innerHTML =
+          '<h1 style="color:#4fc3f7;margin-bottom:8px;">Mini Platformer Roguelite</h1>' +
+          '<p style="max-width:560px;line-height:1.7;">Ce jeu utilise des modules ES : ' +
+          'il doit être servi par un petit serveur local.<br><br>' +
+          '<b>Double-clique sur <code>jouer.bat</code></b> (à côté de ce fichier),<br>' +
+          'ou lance <code>python -m http.server 8741</code> dans ce dossier<br>' +
+          'puis ouvre <code>http://localhost:8741</code>.</p>';
+        document.body.appendChild(msg);
+      });
+    }
+  </script>
+  <!-- Code du jeu en modules ES (requiert un serveur HTTP local, voir README) -->
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

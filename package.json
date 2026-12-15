@@ -1,0 +1,6 @@
+{
+  "name": "mini-platformer",
+  "private": true,
+  "description": "Petit platformer roguelite en Phaser 3 — modules ES, aucun build ni dépendance.",
+  "type": "module"
+}

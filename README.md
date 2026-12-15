@@ -1,12 +1,13 @@
-# Mini Platformer Roguelite (Phaser 3)
+# Demonus (Phaser 3)
 
 Petit jeu d'action-plateforme 2D en HTML5/JavaScript, en **boucle roguelite** : chaque niveau terminé offre une amélioration à choisir, mais le suivant est plus dur — et une mort fait tout perdre. Phaser 3 est fourni en local (`lib/phaser.min.js`) : aucune connexion internet ni installation nécessaires.
 
 ## Lancer le jeu
 
-Double-clique sur `index.html` — c'est tout.
+Le code utilise des **modules ES** : il doit être servi par un serveur HTTP local — ouvrir `index.html` directement depuis l'explorateur ne fonctionnera pas (blocage CORS du navigateur).
 
-Alternative : servir le dossier avec un petit serveur HTTP, par exemple :
+- **Le plus simple (Windows)** : double-clic sur `jouer.bat` — il lance le serveur local et ouvre le jeu dans ton navigateur.
+- **À la main** :
 
 ```bash
 python -m http.server 8741
@@ -23,19 +24,30 @@ python -m http.server 8741
 | C | **Dash** : rapide et **invincible** pendant toute sa durée |
 | S (maintenu) | **Soin « Focus »** : ~0,9 s immobile → consomme 3 unités de fiole, rend 1 PV |
 | 1 / 2 / 3 | Choisir une amélioration (écran de fin de niveau, ou clic sur la carte) |
-| R | Recommencer le niveau courant (après une mort : lance une nouvelle partie) |
+| R | Recommencer le niveau courant (dans l'état où tu y es entré — après une mort : nouvelle partie) |
+| Échap | Retour au menu principal |
+| M | Couper / rétablir le son |
 
 ## La boucle roguelite
 
 1. **Élimine tous les ennemis du niveau** (6 au niveau 1).
 2. L'écran propose **3 améliorations tirées au hasard** — choisis-en une (clic ou 1/2/3) : vie max, dégâts, capacité de la fiole, saut supplémentaire, durée des i-frames, recharge du dash, portée d'attaque, vitesse de soin, vitesse de déplacement, fiole plus vorace…
-3. **Un nouveau niveau se recharge, plus dur** : +1 rôdeur et +1 tireur par niveau, et les tireurs changent de place à chaque fois.
-4. En cas de mort : **retour au niveau 1, toutes les améliorations sont perdues**. Le score cumulé aussi — `R` relance une partie propre.
+3. **Un nouveau niveau se recharge, plus dur** : +1 rôdeur et +1 tireur par niveau, et les tireurs changent de place à chaque fois — et **toutes les 5 salles, place au boss** (voir plus bas).
+4. Ta **vie et la charge de la fiole sont conservées d'une salle à l'autre** — aucune régénération gratuite entre deux salles (l'amélioration « Cœur solide » donne aussi son point de vie immédiatement).
+5. En cas de mort : **retour au niveau 1, toutes les améliorations sont perdues**. Le score cumulé aussi — `R` relance une partie propre.
+
+## Le boss (toutes les 5 salles)
+
+- Après 5 salles normales (niveaux 6, 11, 16…), le **combat de boss** se déclenche dans une **arène fermée** : sol plat, pas de pièces, pas d'autres ennemis — un **démon** gardé par des feux et des tombes.
+- Le boss est **massif** : **20 PV**, **2 dégâts** au contact — et il **bondit au-dessus de la salle pour t'écraser**. À l'atterrissage, une **zone de choc** inflige aussi 2 dégâts si tu es au sol autour du point d'impact.
+- Le bond est **télégraphié** : le boss s'écrase au sol 450 ms avant de sauter — c'est le moment d'esquiver (dash, saut, changement de direction).
+- Tu peux lui infliger des dégâts en **lui sautant dessus** (rebond) ou à l'**attaque de mêlée**. Sa **barre de vie** s'affiche en haut de l'écran.
+- Victoire : **tuer le démon termine la partie** — la cinématique de fin se lance (vidéo `assets/video/cinematique.mp4` si tu en as déposé une, sinon directement l'écran), puis l'écran de victoire avec ton **score final** et ton **record**.
 
 ## Règles (en jeu)
 
-- **Rôdeurs** (rouges, 1 PV, +50) : patrouillent, dangereux au contact.
-- **Tireurs** (violets, 2 PV, +75) : immobiles, crachent des boules de feu (+5 si tu en détruis une d'un coup).
+- **Zombies** (rôdeurs, 1 PV, +50) : patrouillent en marchant, dangereux au contact.
+- **Squelettes** (tireurs, 2 PV, +75) : immobiles, lancent des boules de feu (+5 si tu en détruis une d'un coup).
 - Tu as **5 points de vie** (barre en haut à gauche). Chaque dégât déclenche un recul + 1 s d'invincibilité (clignotement).
 - **Le dash rend invincible** : il traverse ennemis et projectiles sans dégâts — c'est ton outil d'esquive.
 - Écraser un ennemi en sautant dessus lui inflige aussi un dégât (avec rebond).
@@ -53,29 +65,48 @@ python -m http.server 8741
 
 ```text
 platformer/
-├── index.html          # page unique : charge Phaser puis le jeu
+├── index.html          # page unique : Phaser (script classique) + js/main.js (module ES)
+├── jouer.bat           # (Windows) lance le serveur local et ouvre le jeu
+├── package.json        # déclare "type": "module" (pour node --check) — aucune dépendance
 ├── lib/
-│   └── phaser.min.js   # Phaser 3.87, vendu en local (jeu jouable hors ligne)
-├── js/
-│   └── main.js         # tout le code du jeu (~700 lignes, vanilla JS)
-└── README.md
+│   └── phaser.min.js   # Phaser 3.87, vendu en local (global `Phaser`)
+├── knight sprite sheet.png  # feuilles d'sprites fournies (sources) : chevalier,
+├── zombie 16x16.png         #   zombie (rôdeur), squelette (tireur),
+├── skeleton 16x16.png       #   démon (boss) — plus le tilemap du décor
+├── demon 64x64.png
+├── dark fantasy tilemap.png
+├── audio/                  # effets + musiques fournis (thèmes menu / combat / boss)
+├── assets/                 # feuilles normalisées + tuiles/décors chargés par le jeu
+│   └── video/cinematique.mp4  # (à déposer) cinématique de fin — H.264/AAC
+├── outils/                  # scripts de dev : normalisation des feuilles, extraction du tilemap
+└── js/
+    ├── config.js           # constantes de réglage + réserve d'améliorations roguelite
+    ├── audio.js            # commutation des musiques (menu / combat / boss) + volumes
+    ├── main.js             # point d'entrée : configuration et démarrage de Phaser
+    └── scenes/
+        ├── boot-scene.js   # chargement de tout, animations, dernières textures en code
+        ├── menu-scene.js   # menu principal (Espace : nouvelle partie)
+        ├── jeu-scene.js    # scène principale : gameplay, combat, UI, roguelite
+        └── fin-scene.js    # cinématique mp4 + écran de victoire + record
 ```
 
 ## Architecture du code
 
-Tout le jeu tient dans `js/main.js`, sans build ni dépendance npm :
+Modules ES (`import`/`export`) chargés directement par le navigateur — aucun bundler, aucune dépendance npm. `index.html` charge d'abord `lib/phaser.min.js` en script classique (il définit le global `Phaser`), puis `js/main.js` en module : les modules s'exécutant après le parsing, le global est déjà disponible.
 
-- **`BootScene`** — scène d'amorçage : génère toutes les textures en code (joueur, blocs, pièces, ennemis, boules de feu, arc d'attaque, halo de soin, nuages) via `creerTextures()`. Aucune image à fournir, aucun asset externe.
-- **`JeuScene`** — scène principale, découpée en méthodes :
+- **`js/config.js`** — toutes les constantes de réglage (contrôle, combat, fiole), la réserve `AMELIORATIONS` (avec sa fonction `appliquer` par amélioration) et `valeursDepuisAmeliorations()` qui recalcule les valeurs effectives d'une partie. C'est LE fichier à toucher pour l'équilibrage.
+- **`js/scenes/boot-scene.js`** — scène d'amorçage : charge les **sprite sheets** (chevalier 56×56 : idle, attaque, soin, blessé, dash, saut ; zombie et squelette 48×48 : idle + marche/attaque ; démon 112×112 : idle + cycle de saut) et les **éléments du tilemap** (tuiles de sol, plateforme de pierre, arbres, tombes, champignons, feu, brume), crée toutes les animations, puis génère les dernières textures en code (pièce, boule de feu, arc d'attaque, halo). Les feuilles normalisées se régénèrent avec `node outils/normaliser-chevalier.js`, `node outils/normaliser-ennemis.js` et `node outils/extraire-tuiles.js`.
+- **`js/scenes/jeu-scene.js`** — scène principale, découpée en méthodes :
   - `creerNiveau()` / `creerEnnemis()` / `creerCollisions()` / `creerUI()` : construction depuis des tableaux de données ;
   - `update()` : boucle de jeu — déplacement, dash, saut (buffer + coyote + hauteur variable), attaque, soin, patrouilles, tirs ;
   - méthodes d'événements : `contactEnnemi`, `blesser`, `degatEnnemi`, `prendrePiece`, `niveauTermine`, `perdre`… ;
-  - **boucle roguelite** : l'état de la partie (`niveau`, `ameliorations`, `score`) vit dans le *registry* de Phaser (`this.registry.get('run')`) et survit à `scene.restart()` — seule la mort le remet à zéro (`reinitialiserPartie()`). Les valeurs effectives (vie max, dégâts, portée…) sont recalculées dans `create()` via `valeursDepuisAmeliorations()`.
+  - **boucle roguelite** : l'état de la partie (`niveau`, `ameliorations`, `score`, `vie`, `charge`) vit dans le *registry* de Phaser (`this.registry.get('run')`) et survit à `scene.restart()` — seule la mort le remet à zéro (`reinitialiserPartie()`). Les valeurs effectives (vie max, dégâts, portée…) sont recalculées dans `create()` via `valeursDepuisAmeliorations()`.
+- **`js/main.js`** — point d'entrée : importe les deux scènes et lance `new Phaser.Game(...)`.
 - **Physique arcade** : gravité 1300 (montée) / 2000 (descente), monde de 1920×600 px sur une grille de tuiles de 32 px, caméra qui suit le joueur.
 
 ## Réglages et équilibrage
 
-Toutes les constantes de gameplay sont regroupées en tête de `js/main.js`, commentées, prêtes à modifier :
+Toutes les constantes de gameplay sont regroupées en tête de `js/config.js`, commentées, prêtes à modifier :
 
 - **Contrôle** : `VITESSE`, `SAUT_PLEIN`, `SAUT_AIR`, `COYOTE_MS` (120), `BUFFER_MS` (140), `COUPE_SAUT` (0.4), `GRAVITE`/`GRAVITE_CHUTE`, `MAX_CHUTE` ;
 - **Combat** : `VIE_MAX` (5), `INVINCIBLE_MS` (1000), `DASH_VITESSE`/`DUREE`/`RECHARGE`, `ATTAQUE_PORTEE` (80)/`DUREE`/`RECHARGE`, `BOULE_VITESSE`, `TIREUR_PORTEE`, `TIREUR_CADENCE_MS` ;
